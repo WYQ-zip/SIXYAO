@@ -487,7 +487,9 @@
     width:var(--tk);height:var(--tk);
     margin-left:calc(var(--tk) / -2);
     margin-top:calc(var(--tk) / -2);
-    transition:left .25s cubic-bezier(.3,1.2,.5,1),top .25s cubic-bezier(.3,1.2,.5,1),transform .16s;
+    /* 逐格移动用无过冲曲线（原 1.2 控制点会冲过目标格再回弹，观感"跳过头/倒走"）
+       时长 200ms < 步长 235ms，保证每步动画完整结束后再进入下一步 */
+    transition:left .2s cubic-bezier(.3,.75,.3,1),top .2s cubic-bezier(.3,.75,.3,1),transform .16s;
     z-index:5;
   }
   .token img{
