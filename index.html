@@ -2088,11 +2088,22 @@
     return sec.querySelectorAll('.pp-slot')[n] || null;
   }
 
-  /* 元素中心点（相对 dealLayer 的坐标） */
+  /* 元素中心点（相对 dealLayer 的布局坐标）
+     手机竖屏时 #rot 会把整个画面旋转 90°，此时 getBoundingClientRect 返回的是
+     旋转后的视口坐标，而飞行卡片的 translate 用的是 dealLayer 未旋转坐标，
+     两者空间不一致 → 手机上卡片飞不到玩家框内。故改用 offsetLeft/offsetTop 累计。 */
+  function offsetInLayer(el) {
+    function abs(e) {
+      var x = 0, y = 0, n = e;
+      while (n) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      return { x: x, y: y };
+    }
+    var a = abs(el), b = abs(dealLayer);
+    return { x: a.x - b.x, y: a.y - b.y };
+  }
   function centerInLayer(el) {
-    var box = dealLayer.getBoundingClientRect();
-    var r = el.getBoundingClientRect();
-    return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
+    var o = offsetInLayer(el);
+    return { x: o.x + (el.offsetWidth || 0) / 2, y: o.y + (el.offsetHeight || 0) / 2 };
   }
 
   /* 执行一轮发牌：顺时针 玩家1→2→3→4，每人一张，飞到面板后翻面 */
